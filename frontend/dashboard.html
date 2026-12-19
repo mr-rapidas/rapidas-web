@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — Rapidas Client</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .dash-wrap { padding: 118px 0 72px; }
+    .dash-grid { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
+    .avatar-circle {
+      width: 64px; height: 64px; border-radius: 18px;
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      display: grid; place-items: center; font-size: 1.6rem; font-weight: 800; color: #fff;
+      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.4);
+    }
+    .id-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border-subtle);
+      padding: 7px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 700;
+      color: #D8B4FE; cursor: pointer; transition: 0.2s;
+    }
+    .id-chip:hover { background: rgba(124, 58, 237, 0.2); border-color: rgba(168, 85, 247, 0.45); }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 5px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+    }
+    .status-pill.active { background: rgba(16, 185, 129, 0.14); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status-pill.inactive { background: rgba(239, 68, 68, 0.14); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .key-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: rgba(9, 10, 15, 0.85); border: 1px solid rgba(168, 85, 247, 0.35);
+      border-radius: 14px; padding: 14px 16px; margin: 16px 0;
+    }
+    .key-code { font-family: 'Consolas', monospace; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.06em; color: #F8FAFC; }
+    .mini-plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }
+    .mini-plan-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 14px; text-align: left; color: var(--text-main);
+      cursor: pointer; transition: 0.2s;
+    }
+    .mini-plan-btn:hover { border-color: var(--accent-neon); background: rgba(124, 58, 237, 0.16); transform: translateY(-2px); }
+    @media (max-width: 880px) { .dash-grid, .mini-plans { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+  </div>
+
+  <header class="navbar">
+    <a href="/" class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <span>Rapidas</span>
+    </a>
+
+    <div class="nav-actions">
+      <a href="/" class="btn btn-glass">На главную</a>
+      <button class="btn btn-glass" onclick="logoutUser()">Выйти</button>
+    </div>
+  </header>
+
+  <main class="container dash-wrap">
+    <div class="dash-grid">
+      <!-- Левая колонка: Профиль и скачивание -->
+      <div class="spotlight-card">
+        <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+          <div class="avatar-circle" id="userAvatar">R</div>
+          <div>
+            <h2 id="userName" style="font-size:1.25rem; font-weight:800;">Загрузка...</h2>
+            <p id="userEmail" style="font-size:0.84rem; color:var(--text-muted);">...</p>
+          </div>
+        </div>
+
+        <div style="margin-bottom:16px;">
+          <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:6px;">Ваш игровой тег (нажмите, чтобы скопировать):</div>
+          <div class="id-chip" onclick="copyRpdId()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+            <span id="userRpdId">RPD-0000</span>
+          </div>
+        </div>
+
+        <div style="font-size:0.82rem; color:var(--text-muted); padding:12px 0; border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle); margin-bottom:18px;">
+          Дата регистрации: <strong id="userCreated" style="color:var(--text-main);">—</strong>
+        </div>
+
+        <a href="/api/download/launcher" class="btn btn-primary" style="width:100%;" onclick="showToast('Загрузка RapidasLauncher.jar началась...')">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+          Скачать лаунчер (.JAR)
+        </a>
+      </div>
+
+      <!-- Правая колонка: Подписка, Ключ доступа и Оформление -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div class="spotlight-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <h3 style="font-size:1.25rem; font-weight:800;">Подписка и ключ доступа</h3>
+              <p id="subPlanLabel" style="font-size:0.86rem; color:var(--text-muted);">Проверка статуса...</p>
+            </div>
+            <span class="status-pill inactive" id="subStatusPill">● Не активна</span>
+          </div>
+
+          <div id="timerBlock" style="display:none; background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.22); border-radius:12px; padding:12px 16px; margin-bottom:14px;">
+            <div style="font-size:0.78rem; color:#6EE7B7;">До окончания подписки осталось:</div>
+            <div id="subCountdown" style="font-size:1.15rem; font-weight:800; color:#ECFDF5; margin-top:2px;">—</div>
+          </div>
+
+          <div id="keySection" style="display:none;">
+            <div style="font-size:0.82rem; color:var(--text-muted);">Ваш лицензионный ключ для входа в Rapidas Launcher:</div>
+            <div class="key-box">
+              <span class="key-code" id="licenseKeyDisplay">RPD-••••-••••-••••-••••</span>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-glass" id="toggleKeyBtn" onclick="toggleKeyVisibility()">Показать</button>
+                <button class="btn btn-glass" onclick="regenerateKey()" title="Сгенерировать новый ключ и сбросить HWID">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+                  Обновить
+                </button>
+                <button class="btn btn-primary" onclick="copyLicenseKey()">Скопировать ключ</button>
+              </div>
+            </div>
+            <p style="font-size:0.78rem; color:var(--text-muted);" id="hwidStatusText">Привязка к ПК: ожидает первого входа в лаунчер</p>
+          </div>
+
+          <div id="noKeyHint" style="padding:14px 0; color:var(--text-muted); font-size:0.9rem;">
+            У вас пока нет активной подписки. Выберите подходящий тариф ниже, чтобы мгновенно сгенерировать ключ доступа.
+          </div>
+        </div>
+
+        <!-- Покупка / Продление подписки -->
+        <div class="spotlight-card">
+          <h3 style="font-size:1.15rem; font-weight:800; margin-bottom:4px;">Оформить или продлить подписку</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Тестовый режим мгновенной выдачи ключа (готово к подключению ЮKassa / CryptoBot).</p>
+
+          <div class="mini-plans">
+            <button class="mini-plan-btn" onclick="buyPlan('7d')">
+              <div style="font-size:0.78rem; color:#C084FC; font-weight:700;">7 ДНЕЙ</div>
+              <div style="font-size:1.25rem; font-weight:800; margin:4px 0;">149 ₽</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Starter Access</div>
+            </button>
+
+            <button class="mini-plan-btn" style="border-color:rgba(168,85,247,0.45);" onclick="buyPlan('30d')">
+              <div style="font-size:0.78rem; color:#34D399; font-weight:700;">30 ДНЕЙ • ХИТ</div>
+              <div style="font-size:1.25rem; font-weight:800; margin:4px 0;">349 ₽</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Pro Access</div>
+            </button>
+
+            <button class="mini-plan-btn" onclick="buyPlan('90d')">
+              <div style="font-size:0.78rem; color:#818CF8; font-weight:700;">90 ДНЕЙ</div>
+              <div style="font-size:1.25rem; font-weight:800; margin:4px 0;">790 ₽</div>
+              <div style="font-size:0.78rem; color:var(--text-muted);">Legend Access</div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
