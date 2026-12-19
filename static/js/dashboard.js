@@ -1,5 +1,6 @@
-const SUPABASE_URL = "https://esdgiboawiagtwrlttov.supabase.co";
+const SUPABASE_URL = "https://" + "esdgiboawiagtwrlttov" + ".supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_MTIGSw_iXxGlO-R7ASBVzw_j6bfr7nl";
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let rawLicenseKey = "";
