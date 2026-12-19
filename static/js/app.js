@@ -1,4 +1,6 @@
-const TOKEN_KEY = "rapidas_jwt_token";
+const SUPABASE_URL  = "https://твоя_ссылка_из_supabase.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_MTIGSw_iXxGlO-R7ASBVzw_j6bfr7nl";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 function showToast(message, isError = false) {
   const container = document.getElementById("toastContainer");
@@ -15,7 +17,6 @@ function showToast(message, isError = false) {
   }, 3000);
 }
 
-// Spotlight эффект под курсором на карточках
 document.querySelectorAll(".spotlight-card").forEach((card) => {
   card.addEventListener("mousemove", (e) => {
     const rect = card.getBoundingClientRect();
@@ -24,7 +25,6 @@ document.querySelectorAll(".spotlight-card").forEach((card) => {
   });
 });
 
-// Плавное появление элементов при скролле
 const observer = new IntersectionObserver(
   (entries) => {
     entries.forEach((entry) => {
@@ -44,9 +44,10 @@ function toggleFaq(btn) {
   btn.lastElementChild.textContent = item.classList.contains("open") ? "−" : "+";
 }
 
-function openAuthModal(tab = "login") {
-  if (localStorage.getItem(TOKEN_KEY)) {
-    window.location.href = "/dashboard";
+async function openAuthModal(tab = "login") {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    window.location.href = "dashboard.html";
     return;
   }
   switchAuthTab(tab);
@@ -68,24 +69,16 @@ function switchAuthTab(tab) {
 
 async function submitLogin(e) {
   e.preventDefault();
-  const login = document.getElementById("loginInput").value.trim();
+  const email = document.getElementById("loginInput").value.trim();
   const password = document.getElementById("loginPassword").value;
 
-  try {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ login, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Ошибка входа");
-
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    showToast("Вход выполнен! Переходим в кабинет...");
-    setTimeout(() => (window.location.href = "/dashboard"), 500);
-  } catch (err) {
-    showToast(err.message, true);
+  const { error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) {
+    showToast(error.message === "Invalid login credentials" ? "Неверный Email или пароль" : error.message, true);
+    return;
   }
+  showToast("Вход выполнен! Переходим в кабинет...");
+  setTimeout(() => (window.location.href = "dashboard.html"), 500);
 }
 
 async function submitRegister(e) {
@@ -94,35 +87,34 @@ async function submitRegister(e) {
   const email = document.getElementById("regEmail").value.trim();
   const password = document.getElementById("regPassword").value;
 
-  try {
-    const res = await fetch("/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username, email, password }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Ошибка регистрации");
-
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    showToast(`Аккаунт создан! Ваш тег: ${data.user.rpd_id}`);
-    setTimeout(() => (window.location.href = "/dashboard"), 650);
-  } catch (err) {
-    showToast(err.message, true);
+  const { error } = await sb.auth.signUp({
+    email,
+    password,
+    options: { data: { username } },
+  });
+  if (error) {
+    showToast(error.message, true);
+    return;
   }
+  showToast("Аккаунт создан! Переходим в кабинет...");
+  setTimeout(() => (window.location.href = "dashboard.html"), 650);
 }
 
-function handlePlanSelect(planId) {
-  if (!localStorage.getItem(TOKEN_KEY)) {
+async function handlePlanSelect(planId) {
+  const { data } = await sb.auth.getSession();
+  if (!data.session) {
     localStorage.setItem("rapidas_pending_plan", planId);
     openAuthModal("register");
     showToast("Войдите или зарегистрируйтесь для покупки тарифа");
     return;
   }
-  window.location.href = `/dashboard?buy=${planId}`;
+  window.location.href = `dashboard.html?buy=${planId}`;
 }
 
-// Обновляем кнопку в шапке, если пользователь уже авторизован
-if (localStorage.getItem(TOKEN_KEY)) {
-  const navBtn = document.getElementById("navAuthBtn");
-  if (navBtn) navBtn.textContent = "Личный кабинет";
-}
+(async function checkNavAuth() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) {
+    const navBtn = document.getElementById("navAuthBtn");
+    if (navBtn) navBtn.textContent = "Личный кабинет";
+  }
+})();
