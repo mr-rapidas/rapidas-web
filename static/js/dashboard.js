@@ -1,4 +1,7 @@
-const TOKEN_KEY = "rapidas_jwt_token";
+const SUPABASE_URL = "https://esdgiboawiagtwrlttov.supabase.co/rest/v1/"
+const SUPABASE_ANON_KEY = "sb_publishable_MTIGSw_iXxGlO-R7ASBVzw_j6bfr7nl";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 let rawLicenseKey = "";
 let keyRevealed = false;
 let countdownTimer = null;
@@ -26,9 +29,9 @@ document.querySelectorAll(".spotlight-card").forEach((card) => {
   });
 });
 
-function logoutUser() {
-  localStorage.removeItem(TOKEN_KEY);
-  window.location.href = "/";
+async function logoutUser() {
+  await sb.auth.signOut();
+  window.location.href = "index.html";
 }
 
 function copyRpdId() {
@@ -51,26 +54,17 @@ function copyLicenseKey() {
   navigator.clipboard.writeText(rawLicenseKey);
   showToast("Ключ доступа скопирован в буфер обмена ✓");
 }
+
 async function regenerateKey() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) return;
   if (!confirm("Перевыпустить ключ? Старый ключ перестанет работать, а привязка к ПК сбросится.")) return;
-
-  try {
-    const res = await fetch("/api/user/regenerate-key", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Ошибка перевыпуска");
-
-    showToast(data.message);
-    await loadProfile();
-  } catch (err) {
-    showToast(err.message, true);
+  const { data, error } = await sb.rpc("regenerate_key");
+  if (error) {
+    showToast(error.message, true);
+    return;
   }
+  showToast(data.message);
+  await loadProfile();
 }
-
 
 function startCountdown(expiresIso) {
   if (countdownTimer) clearInterval(countdownTimer);
@@ -96,82 +90,67 @@ function startCountdown(expiresIso) {
 }
 
 async function loadProfile() {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) {
-    window.location.href = "/";
+  const { data: sessionData } = await sb.auth.getSession();
+  if (!sessionData.session) {
+    window.location.href = "index.html";
     return;
   }
 
-  try {
-    const res = await fetch("/api/user/me", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (res.status === 401) {
-      logoutUser();
-      return;
-    }
-    const data = await res.json();
+  const { data: profile, error } = await sb
+    .from("profiles")
+    .select("*")
+    .eq("id", sessionData.session.user.id)
+    .single();
 
-    document.getElementById("userName").textContent = data.username;
-    document.getElementById("userEmail").textContent = data.email;
-    document.getElementById("userRpdId").textContent = data.rpd_id;
-    document.getElementById("userAvatar").textContent = data.username.slice(0, 1).toUpperCase();
-    document.getElementById("userCreated").textContent = new Date(data.created_at).toLocaleDateString("ru-RU");
-
-    const sub = data.subscription;
-    const pill = document.getElementById("subStatusPill");
-
-    if (sub && sub.active) {
-      pill.className = "status-pill active";
-      pill.textContent = "● Активна";
-      document.getElementById("subPlanLabel").textContent = `Текущий тариф: ${sub.plan_name}`;
-      document.getElementById("timerBlock").style.display = "block";
-      document.getElementById("keySection").style.display = "block";
-      document.getElementById("noKeyHint").style.display = "none";
-
-      rawLicenseKey = sub.key_string;
-      keyRevealed = true;
-      document.getElementById("licenseKeyDisplay").textContent = rawLicenseKey;
-      document.getElementById("toggleKeyBtn").textContent = "Скрыть";
-      document.getElementById("hwidStatusText").textContent = sub.hwid_bound
-        ? "Привязка к ПК: активна (HWID зафиксирован)"
-        : "Привязка к ПК: ожидает первого входа в лаунчер";
-
-      startCountdown(sub.expires_at);
-    } else {
-      pill.className = "status-pill inactive";
-      pill.textContent = "● Не активна";
-      document.getElementById("subPlanLabel").textContent = "Нет активной лицензии";
-      document.getElementById("timerBlock").style.display = "none";
-      document.getElementById("keySection").style.display = "none";
-      document.getElementById("noKeyHint").style.display = "block";
-    }
-  } catch (err) {
+  if (error || !profile) {
     showToast("Ошибка загрузки профиля", true);
+    return;
+  }
+
+  document.getElementById("userName").textContent = profile.username;
+  document.getElementById("userEmail").textContent = profile.email;
+  document.getElementById("userRpdId").textContent = profile.rpd_id;
+  document.getElementById("userAvatar").textContent = profile.username.slice(0, 1).toUpperCase();
+  document.getElementById("userCreated").textContent = new Date(profile.created_at).toLocaleDateString("ru-RU");
+
+  const isActive = profile.expires_at && new Date(profile.expires_at).getTime() > Date.now();
+  const pill = document.getElementById("subStatusPill");
+
+  if (isActive) {
+    pill.className = "status-pill active";
+    pill.textContent = "● Активна";
+    document.getElementById("subPlanLabel").textContent = `Текущий тариф: ${profile.plan_name}`;
+    document.getElementById("timerBlock").style.display = "block";
+    document.getElementById("keySection").style.display = "block";
+    document.getElementById("noKeyHint").style.display = "none";
+
+    rawLicenseKey = profile.key_string;
+    keyRevealed = true;
+    document.getElementById("licenseKeyDisplay").textContent = rawLicenseKey;
+    document.getElementById("toggleKeyBtn").textContent = "Скрыть";
+    document.getElementById("hwidStatusText").textContent = profile.hwid
+      ? "Привязка к ПК: активна (HWID зафиксирован)"
+      : "Привязка к ПК: ожидает первого входа в лаунчер";
+
+    startCountdown(profile.expires_at);
+  } else {
+    pill.className = "status-pill inactive";
+    pill.textContent = "● Не активна";
+    document.getElementById("subPlanLabel").textContent = "Нет активной лицензии";
+    document.getElementById("timerBlock").style.display = "none";
+    document.getElementById("keySection").style.display = "none";
+    document.getElementById("noKeyHint").style.display = "block";
   }
 }
 
 async function buyPlan(planId) {
-  const token = localStorage.getItem(TOKEN_KEY);
-  if (!token) return;
-
-  try {
-    const res = await fetch("/api/shop/buy", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ plan_id: planId, payment_method: "demo_instant" }),
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || "Ошибка оформления");
-
-    showToast(data.message);
-    await loadProfile();
-  } catch (err) {
-    showToast(err.message, true);
+  const { data, error } = await sb.rpc("buy_plan", { p_plan_id: planId });
+  if (error) {
+    showToast(error.message, true);
+    return;
   }
+  showToast(data.message);
+  await loadProfile();
 }
 
 (async function initDashboard() {
@@ -180,7 +159,7 @@ async function buyPlan(planId) {
   const autoBuy = params.get("buy") || localStorage.getItem("rapidas_pending_plan");
   if (autoBuy) {
     localStorage.removeItem("rapidas_pending_plan");
-    window.history.replaceState({}, "", "/dashboard");
+    window.history.replaceState({}, "", "dashboard.html");
     await buyPlan(autoBuy);
   }
 })();
