@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapidas Client — Игровой лаунчер нового поколения</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style.css">
+  <link rel="stylesheet" href="static/css/style.css">
+
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="ambient-orb orb-1"></div>
+    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-3"></div>
+  </div>
+
+  <!-- Плавающая стеклянная шапка -->
+  <header class="navbar">
+    <a href="index.html" class="brand">
+      <div class="brand-icon">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+        </svg>
+      </div>
+      <span>Rapidas</span>
+    </a>
+
+    <nav class="nav-links">
+      <a href="#features">Возможности</a>
+      <a href="#pricing">Тарифы</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="btn btn-glass" id="navAuthBtn" onclick="openAuthModal('login')">Войти</button>
+      <a href="/api/download/launcher" class="btn btn-primary" onclick="showToast('Загрузка RapidasLauncher.jar началась...')">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        Скачать
+      </a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="reveal">
+        <div class="pill-badge">
+          <span class="pill-dot"></span>
+          <span>Версия 1.21.1 &amp; 26.4 • Стабильный релиз</span>
+        </div>
+        <h1>Играй быстрее с <span class="gradient-text">Rapidas Client</span></h1>
+        <p>
+          Технологичный лаунчер и оптимизированный клиент: высокий FPS на любых ПК, кастомное небо и крылья, встроенный мессенджер друзей по RPD-ID и мгновенный менеджер сборок.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="/api/download/launcher" class="btn btn-primary btn-lg" onclick="showToast('Скачиваем RapidasLauncher.jar...')">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Скачать лаунчер
+          </a>
+          <a href="#pricing" class="btn btn-glass btn-lg">Оформить доступ</a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>+140%</strong>
+            <span>Прирост FPS</span>
+          </div>
+          <div class="stat-item">
+            <strong>0.2 сек</strong>
+            <span>Проверка ключа</span>
+          </div>
+          <div class="stat-item">
+            <strong>30+</strong>
+            <span>Версий и модлоадеров</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Интерактивный превью-мокап -->
+      <div class="launcher-mockup reveal">
+        <div class="mockup-topbar">
+          <div class="mockup-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">Rapidas Launcher v2.4</span>
+          <span style="font-size: 0.74rem; color: #34D399; background: rgba(16,185,129,0.12); padding: 3px 9px; border-radius: 999px;">● Online</span>
+        </div>
+
+        <div class="mockup-body">
+          <div class="mockup-sidebar">
+            <div class="mock-nav-icon active">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+            </div>
+            <div class="mock-nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            </div>
+            <div class="mock-nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+            </div>
+            <div class="mock-nav-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </div>
+          </div>
+
+          <div>
+            <div class="mockup-hero-card">
+              <div style="font-size: 0.75rem; color: #C084FC; font-weight: 700; margin-bottom: 4px;">RAPIDAS CUSTOM CLIENT</div>
+              <div style="font-size: 1.35rem; font-weight: 800; margin-bottom: 10px;">Minecraft 1.21.1 Fabric</div>
+              <div style="display: flex; gap: 8px; align-items: center;">
+                <span style="background: #10B981; color: #052E16; font-weight: 800; font-size: 0.76rem; padding: 8px 16px; border-radius: 9px;">▶ ЗАПУСТИТЬ</span>
+                <span style="background: rgba(255,255,255,0.08); font-size: 0.76rem; padding: 8px 12px; border-radius: 9px; color: var(--text-muted);">Сборка: HolyWorld</span>
+              </div>
+            </div>
+
+            <div class="mockup-mini-grid">
+              <div class="mockup-mini-card">
+                <strong style="display:block; margin-bottom:2px;">Visuals 3D</strong>
+                <span style="color:var(--text-muted); font-size:0.72rem;">Wings &amp; Sky</span>
+              </div>
+              <div class="mockup-mini-card">
+                <strong style="display:block; margin-bottom:2px;">RPD-ID</strong>
+                <span style="color:var(--text-muted); font-size:0.72rem;">Друзья и чаты</span>
+              </div>
+              <div class="mockup-mini-card">
+                <strong style="display:block; margin-bottom:2px;">Modpacks</strong>
+                <span style="color:var(--text-muted); font-size:0.72rem;">1 клик установка</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bento-сетка преимуществ -->
+    <section id="features" class="section">
+      <div class="section-header reveal">
+        <h2>Продуман до каждого пикселя</h2>
+        <p>Всё необходимое для комфортной игры без лишних модификаций и падения кадров.</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="spotlight-card col-7 reveal">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+          </div>
+          <h3>Максимальная производительность</h3>
+          <p>Тонкая настройка G1GC, кэшированный рендер интерфейса лаунчера и умное распределение RAM позволяют запускать клиент даже на слабых ноутбуках без фризов.</p>
+        </div>
+
+        <div class="spotlight-card col-5 reveal">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path><path d="M2 12l10 5 10-5"></path></svg>
+          </div>
+          <h3>Modpack Studio</h3>
+          <p>Изолированные профили сборок, поддержка Fabric, Forge, NeoForge и Quilt, перетаскивание модов и обмен сборками по коду.</p>
+        </div>
+
+        <div class="spotlight-card col-5 reveal">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          </div>
+          <h3>Друзья и чаты по RPD-ID</h3>
+          <p>Добавляйте друзей по уникальному тегу, создавайте групповые комнаты и переписывайтесь прямо из игры без сворачивания окна.</p>
+        </div>
+
+        <div class="spotlight-card col-7 reveal">
+          <div class="feature-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 14s1.5 2 4 2 4-2 4-2"></path><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
+          </div>
+          <h3>Глубокая визуальная кастомизация</h3>
+      </div>
+    </section>
+
+    <!-- Тарифы (Pricing) -->
+    <section id="pricing" class="section">
+      <div class="section-header reveal">
+        <h2>Выберите свой тариф</h2>
+        <p>Мгновенная генерация ключа доступа RPD-XXXX-XXXX-XXXX-XXXX сразу после оформления.</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="spotlight-card price-card reveal">
+          <div>
+            <h3>Starter</h3>
+            <p>Для знакомства с возможностями клиента</p>
+            <div class="price-val">149 ₽ <span>/ 7 дней</span></div>
+            <ul class="price-features">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Полный доступ ко всем визуалам</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Modpack Studio и облачные профили</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Привязка ключа к 1 ПК (HWID)</li>
+            </ul>
+          </div>
+          <button class="btn btn-glass" style="width: 100%;" onclick="handlePlanSelect('7d')">Купить доступ</button>
+        </div>
+
+        <div class="spotlight-card price-card popular reveal">
+          <div>
+            <span class="popular-tag">Популярный выбор</span>
+            <h3>Pro Access</h3>
+            <p>Оптимальный доступ на целый месяц</p>
+            <div class="price-val">349 ₽ <span>/ 30 дней</span></div>
+            <ul class="price-features">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Все функции Starter без ограничений</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Custom Sky, 3D Крылья и HD-скины</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Приоритетная поддержка в Discord</li>
+            </ul>
+          </div>
+          <button class="btn btn-primary" style="width: 100%;" onclick="handlePlanSelect('30d')">Купить доступ</button>
+        </div>
+
+        <div class="spotlight-card price-card reveal">
+          <div>
+            <h3>Legend</h3>
+            <p>Максимальная выгода на сезон</p>
+            <div class="price-val">790 ₽ <span>/ 90 дней</span></div>
+            <ul class="price-features">
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>3 месяца полного доступа со скидкой</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Ранний доступ к новым версиям</li>
+              <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>Бесплатный сброс HWID при смене ПК</li>
+            </ul>
+          </div>
+          <button class="btn btn-glass" style="width: 100%;" onclick="handlePlanSelect('90d')">Купить доступ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section">
+      <div class="section-header reveal">
+        <h2>Частые вопросы</h2>
+        <p>Ответы на основные вопросы по установке, активации ключа и работе лаунчера.</p>
+      </div>
+
+      <div class="faq-list reveal">
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Как активировать ключ после покупки?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            После оплаты ключ формата RPD-XXXX-XXXX-XXXX-XXXX сразу появится в вашем Личном кабинете. Скопируйте его в один клик, откройте Rapidas Launcher и вставьте в окно активации.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Какие версии Minecraft поддерживаются?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            Лаунчер поддерживает все актуальные версии от 1.8.9 до 1.21.11 и 26.4 с выбором загрузчиков Fabric, Forge, NeoForge, Quilt и OptiFine.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            <span>Можно ли перенести подписку на другой компьютер?</span>
+            <span>+</span>
+          </button>
+          <div class="faq-answer">
+            При первом входе ключ автоматически привязывается к вашему HWID для защиты от утечек. Если вы обновили ПК, обратитесь в поддержку для сброса привязки.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer style="border-top: 1px solid var(--border-subtle); padding: 28px 0; text-align: center; color: var(--text-muted); font-size: 0.85rem;">
+    <div class="container">© 2026 Rapidas Client. Все права защищены.</div>
+  </footer>
+
+  <!-- Модальное окно Входа / Регистрации -->
+  <div class="modal-backdrop" id="authModal" onclick="if(event.target === this) closeAuthModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;">
+        <h3 id="authModalTitle" style="font-size:1.25rem; font-weight:800;">Добро пожаловать</h3>
+        <button onclick="closeAuthModal()" style="background:none; border:none; color:var(--text-muted); font-size:1.3rem; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tabLoginBtn" onclick="switchAuthTab('login')">Вход</button>
+        <button class="auth-tab" id="tabRegBtn" onclick="switchAuthTab('register')">Регистрация</button>
+      </div>
+
+      <!-- Форма Входа -->
+      <form id="loginForm" onsubmit="submitLogin(event)">
+        <div class="form-group">
+          <label>Логин или Email</label>
+          <input type="text" class="form-input" id="loginInput" placeholder="RapidasPlayer" required>
+        </div>
+        <div class="form-group">
+          <label>Пароль</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="••••••••" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Войти в кабинет</button>
+      </form>
+
+      <!-- Форма Регистрации -->
+      <form id="registerForm" style="display:none;" onsubmit="submitRegister(event)">
+        <div class="form-group">
+          <label>Никнейм (латиница и цифры)</label>
+          <input type="text" class="form-input" id="regUsername" placeholder="RapidasPlayer" pattern="[a-zA-Z0-9_]{3,24}" required>
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" class="form-input" id="regEmail" placeholder="player@example.com" required>
+        </div>
+        <div class="form-group">
+          <label>Пароль (минимум 6 символов)</label>
+          <input type="password" class="form-input" id="regPassword" placeholder="••••••••" minlength="6" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; margin-top:6px;">Создать аккаунт</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="static/js/app.js"></script>
+</body>
+</html>
